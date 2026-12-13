@@ -1,26 +1,24 @@
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
-import { crearCasillero, listarCasilleros } from '../api/casilleroApi.js'
 import { guardarConfiguracion, obtenerConfiguracion } from '../api/configuracionApi.js'
 import { activarMetodoPago, listarMetodosPago } from '../api/metodoPagoApi.js'
-import { cambiarPrecioZona, crearZona, listarZonas } from '../api/zonaApi.js'
+import { cambiarPrecioZona, listarZonas } from '../api/zonaApi.js'
 import Aviso from '../comun/Aviso.jsx'
 import Boton from '../comun/Boton.jsx'
 import Campo from '../comun/Campo.jsx'
 import { PANEL } from '../comun/estilos.js'
 import { leerMonto, montoEditable } from '../comun/formato.js'
-import Selector from '../comun/Selector.jsx'
 import { useDatos } from '../comun/useDatos.js'
 
 const MONTO_INVALIDO = 'Escribe un monto con 2 decimales como máximo'
 
-/** Casilleros, precios, mora, candado y métodos de pago (CU-12 y CU-13). */
+/** Precios, mora, candado y métodos de pago (CU-13). */
 export default function AjustesPage() {
   const consultar = useCallback(async (signal) => {
-    const [zonas, configuracion, metodos, casilleros] = await Promise.all(
-      [listarZonas, obtenerConfiguracion, listarMetodosPago, listarCasilleros].map((f) => f(signal)),
+    const [zonas, configuracion, metodos] = await Promise.all(
+      [listarZonas, obtenerConfiguracion, listarMetodosPago].map((f) => f(signal)),
     )
-    return { zonas, configuracion, metodos, casilleros }
+    return { zonas, configuracion, metodos }
   }, [])
   const { datos, error, recargar } = useDatos(consultar)
 
@@ -41,7 +39,6 @@ export default function AjustesPage() {
           {datos.zonas.map((z) => (
             <PrecioZona key={z.idZona} zona={z} alGuardar={recargar} />
           ))}
-          <NuevaZona alGuardar={recargar} />
         </Seccion>
         <div className="space-y-6">
           <Seccion titulo="Mora y candado">
@@ -51,9 +48,6 @@ export default function AjustesPage() {
             {datos.metodos.map((m) => (
               <Metodo key={m.idMetodoPago} metodo={m} alGuardar={recargar} />
             ))}
-          </Seccion>
-          <Seccion titulo="Registrar casillero">
-            <NuevoCasillero zonas={datos.zonas} casilleros={datos.casilleros} alGuardar={recargar} />
           </Seccion>
         </div>
       </div>
@@ -128,47 +122,6 @@ function PrecioZona({ zona, alGuardar }) {
   )
 }
 
-function NuevaZona({ alGuardar }) {
-  const [abierto, setAbierto] = useState(false)
-  const { errores, setErrores, enviando, enviar } = useEnvio(alGuardar)
-
-  if (!abierto) {
-    return (
-      <Boton variante="secundario" onClick={() => setAbierto(true)}>
-        Agregar zona
-      </Boton>
-    )
-  }
-
-  async function guardar(evento) {
-    evento.preventDefault()
-    const datos = new FormData(evento.currentTarget)
-    const nombre = datos.get('nombre')
-    const precioMensual = leerMonto(datos.get('precioMensual'))
-    if (precioMensual === null) return setErrores({ precioMensual: MONTO_INVALIDO })
-    const guardado = await enviar(async () => {
-      await crearZona({ nombre, precioMensual })
-      return `Zona ${nombre.trim()} agregada`
-    })
-    if (guardado) setAbierto(false)
-  }
-
-  return (
-    <form onSubmit={guardar} noValidate className="space-y-4 border-t border-borde pt-4">
-      <Campo etiqueta="Nombre de la zona" name="nombre" autoFocus autoComplete="off" error={errores.nombre} />
-      <Campo etiqueta="Precio mensual, en Bs" name="precioMensual" inputMode="decimal" autoComplete="off" error={errores.precioMensual} />
-      <div className="flex flex-wrap gap-3">
-        <Boton type="submit" cargando={enviando}>
-          Agregar zona
-        </Boton>
-        <Boton variante="secundario" onClick={() => setAbierto(false)} disabled={enviando}>
-          Volver
-        </Boton>
-      </div>
-    </form>
-  )
-}
-
 function Cobro({ configuracion, alGuardar }) {
   const { errores, setErrores, enviando, enviar } = useEnvio(alGuardar)
 
@@ -236,49 +189,5 @@ function Metodo({ metodo, alGuardar }) {
         {metodo.activo ? 'Desactivar' : 'Activar'}
       </Boton>
     </div>
-  )
-}
-
-function NuevoCasillero({ zonas, casilleros, alGuardar }) {
-  // null = no lo editó: propone el número que sigue
-  const [numero, setNumero] = useState(null)
-  const siguiente = Math.max(0, ...casilleros.map((c) => c.numero)) + 1
-  const { errores, setErrores, enviando, enviar } = useEnvio(alGuardar)
-
-  if (zonas.length === 0) return <p>Primero agrega una zona.</p>
-
-  async function guardar(evento) {
-    evento.preventDefault()
-    const texto = numero ?? String(siguiente)
-    const idZona = Number(new FormData(evento.currentTarget).get('idZona'))
-    if (!/^[1-9]\d{0,8}$/.test(texto.trim())) return setErrores({ numero: 'Escribe un número entero mayor que cero' })
-    const guardado = await enviar(async () => {
-      await crearCasillero({ numero: Number(texto), idZona })
-      return `Casillero ${Number(texto)} registrado`
-    })
-    if (guardado) setNumero(null)
-  }
-
-  return (
-    <form onSubmit={guardar} noValidate className="space-y-4">
-      <Campo
-        etiqueta="Número"
-        inputMode="numeric"
-        autoComplete="off"
-        value={numero ?? siguiente}
-        onChange={(e) => setNumero(e.target.value)}
-        error={errores.numero}
-      />
-      <Selector etiqueta="Zona" name="idZona">
-        {zonas.map((z) => (
-          <option key={z.idZona} value={z.idZona}>
-            {z.nombre}
-          </option>
-        ))}
-      </Selector>
-      <Boton type="submit" variante="secundario" cargando={enviando}>
-        Registrar casillero
-      </Boton>
-    </form>
   )
 }

@@ -3,7 +3,7 @@ import Boton from './Boton.jsx'
 import Campo from './Campo.jsx'
 
 /**
- * Acción que no se puede deshacer: primero muestra sus consecuencias y pide el motivo en el mismo lugar.
+ * Acción delicada: primero muestra sus consecuencias y pide el motivo en el mismo lugar.
  * `alConfirmar(motivo)` puede fallar con ErrorApi; el mensaje se muestra aquí.
  */
 export default function ConMotivo({ abrir, aviso, confirmar, opcional = false, alConfirmar }) {

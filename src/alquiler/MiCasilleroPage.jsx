@@ -57,7 +57,7 @@ export default function MiCasilleroPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold">Casillero {alquiler.numeroCasillero}</h1>
-          <p className="text-tinta-suave">Zona {alquiler.zona}</p>
+          <p className="text-tinta-suave">{alquiler.estante && `Estante ${alquiler.estante}, `}zona {alquiler.zona}</p>
           <p className="mt-1 font-medium">{ESTADO_TEXTO[alquiler.estado]}</p>
         </div>
       </div>

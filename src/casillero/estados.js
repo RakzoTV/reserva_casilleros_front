@@ -1,4 +1,4 @@
-import { Clock, Lock } from 'lucide-react'
+import { Clock, Lock, Wrench } from 'lucide-react'
 
 /** Cada estado se distingue por color, icono y texto: nunca solo por color. */
 export const ESTADOS = {
@@ -6,4 +6,5 @@ export const ESTADOS = {
   BLOQUEADO: { texto: 'Alguien lo está pagando', Icono: Clock },
   RESERVADO: { texto: 'Reservado', Icono: Clock },
   OCUPADO: { texto: 'Ocupado', Icono: Lock },
+  INHABILITADO: { texto: 'Fuera de servicio', Icono: Wrench },
 }

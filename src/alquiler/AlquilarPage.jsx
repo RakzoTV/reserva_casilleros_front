@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { crearAlquiler } from '../api/alquilerApi.js'
 import { bloquearCasillero } from '../api/casilleroApi.js'
@@ -18,6 +18,8 @@ import QrSimulado from '../pago/QrSimulado.jsx'
 export default function AlquilarPage() {
   const { id } = useParams()
   const navegar = useNavigate()
+  // Vuelve al estante donde estaba
+  const mapa = useLocation().state?.desde ?? '/'
   const { datos: metodos, error: errorMetodos, recargar } = useDatos(listarMetodosPago)
   const [bloqueo, setBloqueo] = useState(null)
   const [error, setError] = useState(null)
@@ -60,7 +62,7 @@ export default function AlquilarPage() {
   if (error) {
     return (
       <Aviso titulo="No se pudo apartar el casillero" texto={error.message}>
-        <Link to="/" className={claseBoton()}>
+        <Link to={mapa} className={claseBoton()}>
           Volver al mapa
         </Link>
         <Link to="/mi-casillero" className={claseBoton('secundario')}>
@@ -81,7 +83,7 @@ export default function AlquilarPage() {
     return (
       <Aviso titulo="Se acabó el tiempo" texto={`El casillero ${bloqueo.numero} dejó de estar apartado para ti.`}>
         <Boton onClick={apartar}>Intentar apartarlo otra vez</Boton>
-        <Link to="/" className={claseBoton('secundario')}>
+        <Link to={mapa} className={claseBoton('secundario')}>
           Volver al mapa
         </Link>
       </Aviso>
@@ -90,7 +92,7 @@ export default function AlquilarPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link to="/" className="-ml-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-petroleo">
+      <Link to={mapa} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-petroleo">
         <ArrowLeft size={18} aria-hidden />
         Elegir otro
       </Link>

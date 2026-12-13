@@ -53,7 +53,8 @@ export default function AlquilerPage() {
           {alquiler.nombres} {alquiler.paterno}
         </h1>
         <p className="text-tinta-suave">
-          Registro {alquiler.registro}. Casillero {alquiler.numeroCasillero}, zona {alquiler.zona}
+          Registro {alquiler.registro}. Casillero {alquiler.numeroCasillero}
+          {alquiler.estante && `, estante ${alquiler.estante}`}, zona {alquiler.zona}
         </p>
         <p className="mt-1 font-medium">
           {ESTADO_ALQUILER[alquiler.estado]}

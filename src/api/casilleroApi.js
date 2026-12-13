@@ -4,8 +4,13 @@ export function listarCasilleros(signal) {
   return cliente.get('/casillero', { signal })
 }
 
-export function crearCasillero({ numero, idZona }) {
-  return cliente.post('/casillero', { numero, idZona })
+/** Lo deja fuera de servicio. Solo el admin, y solo si está libre. */
+export function inhabilitarCasillero(idCasillero, motivo) {
+  return cliente.post(`/casillero/${idCasillero}/inhabilitacion`, { motivo })
+}
+
+export function habilitarCasillero(idCasillero) {
+  return cliente.post(`/casillero/${idCasillero}/habilitacion`)
 }
 
 /** Aparta el casillero 5 minutos. Repetirlo no reinicia el tiempo. Solo el admin indica el estudiante. */

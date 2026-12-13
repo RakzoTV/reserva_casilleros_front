@@ -35,6 +35,16 @@
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* static: se usan por nombre calculado en plano.js, y Tailwind quitaría las que no ve escritas */
+@theme static {
+  /* Una por zona, en orden: cercana, intermedia, lejana y dos de reserva */
+  --color-zona-1: oklch(0.7 0.15 60);
+  --color-zona-2: oklch(0.58 0.13 245);
+  --color-zona-3: oklch(0.6 0.13 145);
+  --color-zona-4: oklch(0.56 0.14 310);
+  --color-zona-5: oklch(0.55 0.02 215);
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -140,6 +150,17 @@
     color: oklch(0.36 0.06 70);
   }
 
+  /* Fuera de servicio: hueco, sin puerta de color */
+  .casillero[data-estado='INHABILITADO'] {
+    background: transparent;
+  }
+
+  .casillero[data-estado='INHABILITADO'] .casillero-puerta {
+    background: var(--color-fondo);
+    border: 1px dashed var(--color-borde-fuerte);
+    color: var(--color-tinta-suave);
+  }
+
   button.casillero:active .casillero-puerta {
     transform: scale(0.97);
   }
@@ -168,6 +189,39 @@
 
     .casillero[data-elegido='true'] .casillero-puerta {
       transform: none;
+    }
+  }
+}
+
+/* ---------- Estante visto desde arriba, en el plano ---------- */
+@layer components {
+  .estante {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--zona);
+    border-radius: 6px;
+    background: color-mix(in oklch, var(--zona) 20%, white);
+    line-height: 1.15;
+    transition:
+      transform 160ms var(--ease-salida),
+      background-color 150ms ease;
+  }
+
+  .estante:active {
+    transform: scale(0.97);
+  }
+
+  .estante[aria-pressed='true'] {
+    box-shadow:
+      0 0 0 2px var(--color-panel),
+      0 0 0 5px var(--color-laton);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .estante:hover {
+      background: color-mix(in oklch, var(--zona) 34%, white);
     }
   }
 }

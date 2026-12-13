@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { crearAlquiler, listarAlquileres } from '../api/alquilerApi.js'
 import { bloquearCasillero, listarCasilleros } from '../api/casilleroApi.js'
 import { obtenerConfiguracion } from '../api/configuracionApi.js'
+import { listarEstantes } from '../api/estanteApi.js'
 import { listarEstudiantes } from '../api/estudianteApi.js'
 import { nuevaClave } from '../api/idempotencia.js'
 import { listarMetodosPago } from '../api/metodoPagoApi.js'
@@ -34,8 +35,8 @@ export default function NuevoAlquilerPage() {
   const intento = useRef({ firma: null, clave: null })
 
   const consultar = useCallback(async (signal) => {
-    const [estudiantes, alquileres, casilleros, metodos, configuracion] = await Promise.all(
-      [listarEstudiantes, listarAlquileres, listarCasilleros, listarMetodosPago, obtenerConfiguracion].map((f) => f(signal)),
+    const [estudiantes, alquileres, casilleros, metodos, configuracion, estantes] = await Promise.all(
+      [listarEstudiantes, listarAlquileres, listarCasilleros, listarMetodosPago, obtenerConfiguracion, listarEstantes].map((f) => f(signal)),
     )
     return {
       estudiantes,
@@ -43,6 +44,7 @@ export default function NuevoAlquilerPage() {
       casilleros,
       metodos: metodos.filter((m) => m.activo),
       configuracion,
+      estantes,
     }
   }, [])
   const { datos, error, recargar } = useDatos(consultar)
@@ -116,10 +118,16 @@ export default function NuevoAlquilerPage() {
             className="max-w-md"
           >
             <option value="">Elige uno libre</option>
-            {libres.map((c) => (
-              <option key={c.idCasillero} value={c.idCasillero}>
-                {c.numero}, {c.zona}, {bolivianos(c.precioMensual)} al mes
-              </option>
+            {datos.estantes.map((e) => (
+              <optgroup key={e.idEstante} label={`Estante ${e.codigo}, ${e.zona}, ${bolivianos(e.precioMensual)}`}>
+                {libres
+                  .filter((c) => c.idEstante === e.idEstante)
+                  .map((c) => (
+                    <option key={c.idCasillero} value={c.idCasillero}>
+                      {c.numero}, estante {e.codigo}, {bolivianos(c.precioMensual)}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </Selector>
         )}
