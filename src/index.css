@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+/*
+ * Pasillo de casilleros metálicos: chapa pintada, latón de candado y luz de día.
+ * Latón = selección y acción principal. Los demás colores indican estado.
+ */
+@theme {
+  --font-sans: 'Barlow', system-ui, sans-serif;
+
+  --color-tinta: oklch(0.25 0.03 220);
+  --color-tinta-suave: oklch(0.47 0.03 220);
+  --color-fondo: oklch(0.955 0.008 215);
+  --color-panel: oklch(0.995 0.002 215);
+  --color-borde: oklch(0.87 0.012 215);
+  --color-borde-fuerte: oklch(0.62 0.02 215);
+
+  --color-petroleo: oklch(0.35 0.06 215);
+  --color-petroleo-hondo: oklch(0.28 0.05 215);
+  --color-petroleo-claro: oklch(0.88 0.03 205);
+
+  --color-laton: oklch(0.84 0.155 88);
+  --color-laton-fuerte: oklch(0.79 0.155 85);
+
+  --color-libre: oklch(0.5 0.09 185);
+  --color-libre-borde: oklch(0.42 0.08 185);
+  --color-ocupado: oklch(0.83 0.01 215);
+  --color-ocupado-borde: oklch(0.75 0.013 215);
+  --color-apartado: oklch(0.88 0.075 80);
+  --color-apartado-borde: oklch(0.77 0.1 75);
+
+  --color-error: oklch(0.5 0.18 27);
+  --color-error-fuerte: oklch(0.44 0.17 27);
+  --color-error-fondo: oklch(0.95 0.025 25);
+
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-borde-fuerte) transparent;
+  }
+
+  body {
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+    accent-color: var(--color-petroleo);
+  }
+
+  ::selection {
+    background: var(--color-laton);
+    color: var(--color-tinta);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  /* Menos de 16px hace que iOS acerque la página al escribir */
+  input,
+  select {
+    font-size: 1rem;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-petroleo);
+    outline-offset: 2px;
+  }
+
+  .sobre-petroleo :focus-visible {
+    outline-color: var(--color-laton);
+  }
+}
+
+/* ---------- Puerta de casillero ---------- */
+@layer components {
+  .casillero {
+    position: relative;
+    aspect-ratio: 5 / 7;
+    border-radius: 5px;
+    background: var(--color-petroleo-hondo);
+    perspective: 420px;
+  }
+
+  .casillero-puerta {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14% 8% 10%;
+    border: 1px solid;
+    border-radius: 5px;
+    transform-origin: left center;
+    transition:
+      transform 260ms var(--ease-salida),
+      filter 150ms ease;
+  }
+
+  .casillero-rejilla {
+    width: 46%;
+    height: 13%;
+    background: repeating-linear-gradient(to bottom, currentColor 0 2px, transparent 2px 5px);
+    opacity: 0.45;
+  }
+
+  .casillero[data-estado='LIBRE'] .casillero-puerta {
+    background: var(--color-libre);
+    border-color: var(--color-libre-borde);
+    color: white;
+  }
+
+  .casillero[data-estado='OCUPADO'] .casillero-puerta {
+    background: var(--color-ocupado);
+    border-color: var(--color-ocupado-borde);
+    color: oklch(0.42 0.02 215);
+  }
+
+  .casillero:is([data-estado='RESERVADO'], [data-estado='BLOQUEADO']) .casillero-puerta {
+    background: var(--color-apartado);
+    border-color: var(--color-apartado-borde);
+    color: oklch(0.36 0.06 70);
+  }
+
+  button.casillero:active .casillero-puerta {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button.casillero[data-estado='LIBRE']:hover .casillero-puerta {
+      filter: brightness(1.1);
+    }
+  }
+
+  /* Elegido: la puerta se entreabre y el marco toma el color del candado */
+  .casillero[data-elegido='true'] {
+    box-shadow:
+      0 0 0 2px var(--color-panel),
+      0 0 0 5px var(--color-laton);
+  }
+
+  .casillero[data-elegido='true'] .casillero-puerta {
+    transform: rotateY(-34deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .casillero-puerta {
+      transition: none;
+    }
+
+    .casillero[data-elegido='true'] .casillero-puerta {
+      transform: none;
+    }
+  }
+}
+
+/* Panel que aparece al elegir un casillero en el celular */
+@utility entra-desde-abajo {
+  transition:
+    transform 260ms var(--ease-salida),
+    opacity 200ms ease;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 200ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}
