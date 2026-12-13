@@ -12,7 +12,7 @@ export class ErrorApi extends Error {
 }
 
 /** Único punto de salida hacia el backend. Solo lo usan los archivos de esta carpeta. */
-const cliente = axios.create({ baseURL: '/api' })
+const cliente = axios.create({ baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8081/api' })
 
 cliente.interceptors.request.use((config) => {
   const token = obtenerSesion()?.token
